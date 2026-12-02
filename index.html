@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WRONG CLASS</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&family=Sarabun:wght@400;700&family=Kanit:ital,wght@0,800;1,900&family=Itim&family=Chakra+Petch:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#111; color:#eee; font-family:Sarabun,sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:#111e; padding:10px 16px; display:flex; gap:12px; align-items:center; border-bottom:1px solid #333; }
+  header b { font-family:Mitr; letter-spacing:.05em; }
+  header select { margin-left:auto; background:#222; color:#eee; border:1px solid #444; padding:6px; border-radius:6px; }
+  main { max-width:720px; margin:0 auto; background:#fff; overflow:hidden; }
+
+  /* ---------- panels & frames ---------- */
+  .panel { position:relative; margin:var(--gap,70px) auto; }
+  .panel.tight { --gap:0px; }
+  .floatbox { position:relative; height:var(--h,220px); }
+  .panel img { display:block; width:100%; }
+  .panel.border { border:3px solid #111; margin:24px auto; }
+  .panel.inset { margin:40px auto; box-shadow:0 0 0 3px #111, 8px 8px 0 3px #111; }
+  .panel.tilt-l { border:3px solid #111; margin:36px auto; transform:rotate(-2.5deg); }
+  .panel.tilt-r { border:3px solid #111; margin:36px auto; transform:rotate(2.5deg); }
+  .panel.circle { width:62%; margin:30px auto; }
+  .panel.circle img { aspect-ratio:1; object-fit:cover; border-radius:50%; border:3px solid #111; box-sizing:border-box; }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--gutter,#fff); padding:6px 0; position:relative; }
+  .split img { width:100%; height:100%; object-fit:cover; display:block; }
+  /* blend: edges fade into the page so panels melt into each other; overlap pulls a panel up over the previous one */
+  .panel.blend-t img, .panel.blend-t .missing { -webkit-mask-image:linear-gradient(transparent, #000 22%); mask-image:linear-gradient(transparent, #000 22%); }
+  .panel.blend-b img, .panel.blend-b .missing { -webkit-mask-image:linear-gradient(#000 78%, transparent); mask-image:linear-gradient(#000 78%, transparent); }
+  .panel.blend-tb img, .panel.blend-tb .missing { -webkit-mask-image:linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image:linear-gradient(transparent, #000 20%, #000 80%, transparent); }
+  .panel.vignette img { -webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 50%, #000 55%, transparent 100%); mask-image:radial-gradient(ellipse 75% 70% at 50% 50%, #000 55%, transparent 100%); }
+  .fx-memory img { filter:sepia(.35) saturate(.75) brightness(1.05) contrast(.92); }
+  .fx-gray img { filter:grayscale(1) contrast(.95); }
+  .fx-dark img { filter:brightness(.55) saturate(.8); }
+  .fx-red img { filter:sepia(.6) saturate(3) hue-rotate(-30deg) brightness(.8); }
+  .missing { aspect-ratio:3/4; display:grid; place-items:center; background:repeating-linear-gradient(45deg,#eee 0 12px,#e4e4e4 12px 24px); color:#888; font-size:14px; text-align:center; padding:16px; white-space:pre-line; }
+
+  /* ---------- gutters / transitions ---------- */
+  .space { height:var(--h,120px); }
+  .space.black { background:#000 } .space.white { background:#fff }
+  .space.fade { background:linear-gradient(#fff,#000) }
+  .space.unfade { background:linear-gradient(#000,#fff) }
+  .space.gold { background:linear-gradient(#000,#e9d9a6 60%,#fff) }
+  .space.rain { background:repeating-linear-gradient(100deg,#2a3340 0 2px,#3a4655 2px 14px); }
+
+  /* ---------- text-only panels (big lettering) ---------- */
+  .text { padding:var(--pad,90px) 28px; text-align:center; background:var(--bg,#fff); color:var(--fg,#111); white-space:pre-line; line-height:1.5; }
+  .text.t-narr { font-family:Sarabun; font-weight:700; font-size:clamp(16px,4vw,22px); }
+  .text.t-big { font-family:Kanit; font-weight:800; font-size:clamp(34px,11vw,72px); line-height:1.1; letter-spacing:-.02em; }
+  .text.t-hand { font-family:Itim; font-size:clamp(20px,5.5vw,30px); }
+  .text.l { text-align:left } .text.r { text-align:right }
+
+  /* ---------- bubbles ---------- */
+  .b { position:absolute; max-width:70%; z-index:2; }
+  .b > span { white-space:pre-line; display:inline-block; transform:rotate(var(--rot,0deg)) scale(var(--sc,1)); transform-origin:center; }
+  .speech > span, .shout > span, .whisper > span, .thought > span { background:#fff; color:#111; border:2px solid #111; border-radius:22px; padding:8px 14px; font-family:Mitr; font-size:clamp(13px,3.6vw,18px); line-height:1.4; box-shadow:2px 2px 0 #1113; }
+  .thought > span { border-style:dashed; border-radius:30px; font-family:Itim; font-size:clamp(14px,3.8vw,19px); }
+  .whisper > span { border:1.5px dashed #666; font-size:clamp(11px,3vw,14px); color:#444; }
+  .shout > span { border-radius:6px; border-width:3px; font-family:Kanit; font-weight:800; font-size:clamp(17px,5vw,26px); clip-path:polygon(0 8%,6% 0,20% 6%,35% 0,50% 7%,65% 0,80% 6%,94% 0,100% 10%,97% 30%,100% 50%,96% 70%,100% 90%,94% 100%,80% 94%,65% 100%,50% 93%,35% 100%,20% 94%,6% 100%,0 92%,3% 70%,0 50%,4% 30%); padding:14px 20px; }
+  .narr > span { background:#fdf6e3; color:#111; border:2px solid #111; border-radius:3px; padding:6px 12px; font-family:Sarabun; font-weight:700; font-size:clamp(13px,3.6vw,17px); }
+  .narr.dark > span { background:#111; color:#f3f3f3; border-color:#111; }
+  .sfx > span { font-family:'Chakra Petch',Kanit; font-weight:700; font-style:italic; font-size:clamp(30px,10vw,64px); line-height:.95; color:var(--c,#fff); -webkit-text-stroke:2px #111; paint-order:stroke fill; text-shadow:3px 3px 0 #111; letter-spacing:-.03em; transform:rotate(var(--rot,0deg)) skewX(-10deg) scale(var(--sc,1)) scaleY(1.35); }
+  .sfx.grad > span { background:var(--fill,linear-gradient(#111 35%,#c9a24a)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; -webkit-text-stroke:1.5px #111; text-shadow:none; filter:drop-shadow(2px 2px 0 #fff) drop-shadow(-1px -1px 0 #fff); }
+  .sfx.ink > span { color:#111; -webkit-text-stroke:0; text-shadow:2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff; }
+  /* spiky 'fuzzy' bubble: tension / shocked inner voice */
+  .spiky > span { position:relative; background:#fff; color:#111; border-radius:50%; padding:26px 30px; font-family:Mitr; font-size:clamp(13px,3.6vw,18px); line-height:1.45; text-align:center; box-shadow:0 0 0 3px #111; }
+  .spiky > span::before { content:''; position:absolute; inset:-16px; border-radius:50%; z-index:-1; background:repeating-conic-gradient(#111 0 1.6deg, transparent 1.6deg 4deg); -webkit-mask:radial-gradient(closest-side, transparent 80%, #000 82%, transparent 100%); mask:radial-gradient(closest-side, transparent 80%, #000 82%, transparent 100%); }
+  /* game-style system window */
+  .system > span { background:rgba(28,44,78,.78); color:#eef4ff; border:1.5px solid #9cc3ff; border-radius:2px; padding:16px 22px 14px; font-family:Mitr; font-size:clamp(13px,3.6vw,18px); line-height:1.5; text-align:center; box-shadow:0 0 0 4px rgba(156,195,255,.18), 0 6px 20px #0005; backdrop-filter:blur(3px); position:relative; }
+  .system > span::before { content:'❖ ✦ ❖'; position:absolute; top:-14px; left:50%; transform:translateX(-50%); color:#bcd6ff; font-size:14px; letter-spacing:6px; text-shadow:0 0 6px #7fb0ff; }
+  .b small { display:block; font-size:11px; color:#666; font-family:Sarabun; font-weight:400; }
+  .tl{left:4%;top:4%} .tr{right:4%;top:4%} .bl{left:4%;bottom:5%} .br{right:4%;bottom:5%}
+  .tc{left:50%;top:4%;transform:translateX(-50%)} .bc{left:50%;bottom:5%;transform:translateX(-50%)}
+  .mc{left:50%;top:50%;transform:translate(-50%,-50%)} .ml{left:4%;top:45%} .mr{right:4%;top:45%}
+  .te-l{left:2%;top:0;transform:translateY(-55%)} .te-r{right:2%;top:0;transform:translateY(-55%)} .te-c{left:50%;top:0;transform:translate(-50%,-55%)}
+  .be-l{left:2%;bottom:0;transform:translateY(55%)} .be-r{right:2%;bottom:0;transform:translateY(55%)} .be-c{left:50%;bottom:0;transform:translate(-50%,55%)}
+  .panel:has(.te-l,.te-r,.te-c) { margin-top:90px; } .panel:has(.be-l,.be-r,.be-c) { margin-bottom:90px; }
+
+  /* ---------- chat ---------- */
+  .chat { background:#f2f2f2; padding:24px 16px; display:flex; flex-direction:column; gap:8px; }
+  .chat p { margin:0; max-width:75%; padding:10px 14px; border-radius:18px; font-size:16px; color:#111; }
+  .chat .l { background:#fff; align-self:flex-start } .chat .r { background:#7fd1ff; align-self:flex-end }
+  .chat small { display:block; font-size:11px; color:#555 }
+
+  /* ---------- scroll-reveal animations (class "in" added when visible) ---------- */
+  [data-anim] { transition:opacity .9s ease, transform .9s ease, filter .9s ease; }
+  [data-anim=fade]:not(.in) { opacity:0; }
+  [data-anim=zoom]:not(.in) { opacity:0; transform:scale(1.08); }
+  [data-anim=slide-l]:not(.in) { opacity:0; transform:translateX(-12%); }
+  [data-anim=slide-r]:not(.in) { opacity:0; transform:translateX(12%); }
+  [data-anim=blur]:not(.in) { opacity:0; filter:blur(10px); }
+  [data-anim=shake].in { animation:shake .45s 2; }
+  .chat[data-anim] p, .text[data-anim=type] .ch { opacity:0; transition:opacity .25s; }
+  .chat.in p, .text.in .ch { opacity:1; }
+  .b.pop > span { animation:none; } .in .b.pop > span { animation:pop .35s ease-out both; }
+  .in .b.shake > span { animation:shake .3s 3; }
+  @keyframes pop { from { transform:rotate(var(--rot,0deg)) scale(.3); opacity:0 } to { transform:rotate(var(--rot,0deg)) scale(var(--sc,1)); opacity:1 } }
+  @keyframes shake { 0%,100%{translate:0 0} 25%{translate:-6px 2px} 50%{translate:5px -2px} 75%{translate:-3px 1px} }
+  @media (prefers-reduced-motion: reduce) { [data-anim], [data-anim] * { transition:none !important; animation:none !important; opacity:1 !important; transform:none !important; filter:none !important; } }
+</style>
+</head>
+<body>
+<header><b>WRONG CLASS</b><span id="title"></span><select id="ep"></select></header>
+<main id="strip"></main>
+<style>
+  #gate { position:fixed; inset:0; z-index:99; background:#111; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; font-family:Mitr,sans-serif; color:#eee; }
+  #gate b { font-family:Kanit; font-weight:800; font-size:34px; letter-spacing:.04em; }
+  #gate input { font-size:22px; text-align:center; width:180px; padding:10px; border-radius:8px; border:1px solid #555; background:#222; color:#fff; letter-spacing:.3em; }
+  #gate button { font:inherit; font-size:17px; padding:9px 26px; border-radius:8px; border:0; background:#3d6fd6; color:#fff; }
+  #gate small { min-height:1.2em; color:#ff8a8a; }
+</style>
+<form id="gate"><b>WRONG CLASS</b><input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" autofocus><button>เข้าอ่าน</button><small id="msg" role="alert"></small></form>
+<script>
+(() => {
+  const SALT = 'ezXPCkKwbsNGxdkWInE0kQ==', ITER = 600000;
+  window.WC_EPISODES = ["ep01", "ep02"];
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  let ready, manifest; const keyP = new Promise(r => ready = r);
+  const derive = async pw => crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(SALT), iterations: ITER, hash: 'SHA-256' },
+    await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const dec = async (key, id) => { const r = await fetch('d/' + id + '.bin'); if (!r.ok) throw new Error(r.status);
+    const b = new Uint8Array(await r.arrayBuffer()); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); };
+  const text = buf => new TextDecoder().decode(buf);
+  window.WC_SRC = {
+    json: async ep => { const key = await keyP; return JSON.parse(text(await dec(key, manifest[ep + '/script.json']))); },
+    img: async (ep, f) => { const key = await keyP; const id = manifest[ep + '/' + f]; if (!id) throw new Error('missing');
+      return URL.createObjectURL(new Blob([await dec(key, id)], { type: 'image/jpeg' })); },
+  };
+  const gate = document.getElementById('gate'), msg = document.getElementById('msg'), pw = document.getElementById('pw');
+  const unlock = async v => { const key = await derive(v); manifest = JSON.parse(text(await dec(key, 'm'))); sessionStorage.wcpw = v; gate.remove(); ready(key); };
+  gate.onsubmit = async e => { e.preventDefault(); msg.textContent = 'กำลังตรวจ...';
+    try { await unlock(pw.value); } catch { msg.textContent = 'รหัสไม่ถูกต้อง'; pw.select(); } };
+  if (sessionStorage.wcpw) unlock(sessionStorage.wcpw).catch(() => sessionStorage.removeItem('wcpw'));
+})();
+</script>
+
+<script>
+// Episodes live in ../episodes/epXX/script.json; images next to it as 01.png, 02.png ...
+const EPISODES = window.WC_EPISODES || ['ep01', 'ep02']; // shortcut: hand-maintained list, add each new episode here
+// where files come from; the published site (tools/build_site.py) swaps in a decrypting loader
+const SRC = window.WC_SRC || {
+  json: async ep => { const r = await fetch(`../episodes/${ep}/script.json`); if (!r.ok) throw new Error(r.status); return r.json(); },
+  img: (ep, file) => `../episodes/${ep}/${file}`,
+};
+const sel = document.getElementById('ep'), strip = document.getElementById('strip');
+EPISODES.forEach(e => sel.add(new Option(e.toUpperCase(), e)));
+sel.onchange = () => { location.hash = sel.value; };
+window.onhashchange = load;
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+}), { threshold: 0.08 }); // low: a tall panel in a short window must still reveal
+
+async function load() {
+  const ep = location.hash.slice(1) || EPISODES[0];
+  sel.value = ep;
+  let data;
+  try { data = await SRC.json(ep); } catch (e) { strip.textContent = `โหลด ${ep} ไม่ได้ (${e.message})`; return; }
+  document.getElementById('title').textContent = `EP ${data.no} · ${data.title}`;
+  strip.replaceChildren(...data.panels.map(p => render(ep, p)));
+  strip.querySelectorAll('[data-anim], .panel, .split').forEach(n => io.observe(n));
+  scrollTo(0, 0);
+}
+
+function image(ep, file, note) {
+  const img = new Image(); img.loading = 'lazy'; img.alt = note || '';
+  const missing = () => img.replaceWith(el('div', 'missing', `ยังไม่มีภาพ ${file}\n${note || ''}`));
+  img.onerror = missing;
+  Promise.resolve(SRC.img(ep, file)).then(u => { img.src = u; }, missing);
+  return img;
+}
+
+function bubble(b) {
+  const n = el('div', `b ${b.kind || 'speech'} ${b.pos || 'tl'} ${b.pop ? 'pop' : ''} ${b.shake ? 'shake' : ''}`);
+  if (b.style) n.classList.add(b.style);
+  const s = el('span');
+  if (b.rot) s.style.setProperty('--rot', b.rot + 'deg');
+  if (b.size) s.style.setProperty('--sc', b.size);
+  if (b.color) s.style.setProperty('--c', b.color);
+  if (b.fill) { n.classList.add('grad'); s.style.setProperty('--fill', b.fill); }
+  if (b.who) s.append(el('small', null, b.who));
+  s.append(b.text);
+  n.append(s);
+  return n;
+}
+
+function render(ep, p) {
+  let node;
+  if (p.space) {
+    node = el('div', `space ${p.space}`); if (p.h) node.style.setProperty('--h', p.h + 'px');
+    if (p.from) node.style.background = `linear-gradient(${p.from}, ${p.to || '#fff'})`;
+  } else if (p.float) {
+    node = el('div', 'floatbox'); if (p.h) node.style.setProperty('--h', p.h + 'px');
+  } else if (p.text != null) {
+    node = el('div', `text t-${p.font || 'narr'} ${p.align || ''}`);
+    if (p.bg) node.style.setProperty('--bg', p.bg);
+    if (p.color) node.style.setProperty('--fg', p.color);
+    if (p.pad) node.style.setProperty('--pad', p.pad + 'px');
+    if (p.anim === 'type') [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(p.text)].map(g => g.segment).forEach((c, i) => { const s = el('span', 'ch', c); s.style.transitionDelay = (i * 45) + 'ms'; node.append(s); });
+    else node.textContent = p.text;
+  } else if (p.chat) {
+    node = el('div', 'chat');
+    p.chat.forEach((m, i) => { const b = el('p', m.side === 'r' ? 'r' : 'l'); b.style.transitionDelay = (i * 700) + 'ms'; b.append(el('small', null, m.who), m.text); node.append(b); });
+    p.anim = p.anim || 'chat';
+  } else if (p.split) {
+    node = el('div', 'split');
+    if (p.gutter) node.style.setProperty('--gutter', p.gutter);
+    p.split.forEach(f => node.append(image(ep, f, p.note)));
+  } else {
+    node = el('div', `panel ${p.frame || ''} ${p.blend ? 'blend-' + p.blend : ''} ${p.fx ? 'fx-' + p.fx : ''}`);
+    if (p.width) node.style.width = p.width + '%';
+    if (p.gap != null) node.style.setProperty('--gap', p.gap + 'px');
+    if (p.align === 'l') { node.style.marginLeft = '5%'; node.style.marginRight = 'auto'; }
+    if (p.align === 'r') { node.style.marginRight = '5%'; node.style.marginLeft = 'auto'; }
+    if (p.overlap) { node.style.marginTop = -p.overlap + 'px'; node.style.zIndex = 1; }
+    node.append(image(ep, p.img, p.note));
+  }
+  (p.bubbles || []).forEach(b => node.append(bubble(b)));
+  if (p.anim) node.dataset.anim = p.anim;
+  if (!p.page) return node;
+  // page colour behind this item (full width), so blended edges and narrow panels sit on it
+  const wrap = el('div'); wrap.style.background = p.page; wrap.style.overflow = 'hidden';
+  if (node.style.marginTop) { wrap.style.marginTop = node.style.marginTop; wrap.style.position = 'relative'; node.style.marginTop = ''; }
+  wrap.append(node);
+  return wrap;
+}
+load();
+</script>
+</body>
+</html>
