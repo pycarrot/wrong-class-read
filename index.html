@@ -44,6 +44,9 @@
   .space.unfade { background:linear-gradient(#000,#fff) }
   .space.gold { background:linear-gradient(#000,#e9d9a6 60%,#fff) }
   .space.rain { background:repeating-linear-gradient(100deg,#2a3340 0 2px,#3a4655 2px 14px); }
+  .space.spikes { position:relative; } .space.spikes svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .panel.crop img { object-fit:cover; }
+  .aside > span { font-family:Itim; font-size:clamp(11px,3vw,15px); line-height:1.25; color:var(--c,#333); text-shadow:0 0 3px #fff, 0 0 3px #fff; }
 
   /* ---------- text-only panels (big lettering) ---------- */
   .text { padding:var(--pad,90px) 28px; text-align:center; background:var(--bg,#fff); color:var(--fg,#111); white-space:pre-line; line-height:1.5; }
@@ -114,8 +117,8 @@
 <form id="gate"><b>WRONG CLASS</b><input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" autofocus><button>เข้าอ่าน</button><small id="msg" role="alert"></small></form>
 <script>
 (() => {
-  const SALT = 'EizoX6S4kQ/64rCwoPk+Dw==', ITER = 600000;
-  window.WC_EPISODES = ["ep01", "ep02", "ep03", "ep04", "ep05"];
+  const SALT = 'QqE8BAxkyIaLjmNI/d0B9A==', ITER = 600000;
+  window.WC_EPISODES = ["ep01", "ep02", "ep03", "ep04", "ep05", "ep06"];
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   let ready, manifest; const keyP = new Promise(r => ready = r);
   const derive = async pw => crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(SALT), iterations: ITER, hash: 'SHA-256' },
@@ -138,7 +141,7 @@
 
 <script>
 // Episodes live in ../episodes/epXX/script.json; images next to it as 01.png, 02.png ...
-const EPISODES = window.WC_EPISODES || ['ep01', 'ep02', 'ep03', 'ep04', 'ep05']; // shortcut: hand-maintained list, add each new episode here
+const EPISODES = window.WC_EPISODES || ['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06']; // shortcut: hand-maintained list, add each new episode here
 // where files come from; the published site (tools/build_site.py) swaps in a decrypting loader
 const SRC = window.WC_SRC || {
   json: async ep => { const r = await fetch(`../episodes/${ep}/script.json`); if (!r.ok) throw new Error(r.status); return r.json(); },
@@ -188,11 +191,25 @@ function bubble(b) {
   return n;
 }
 
+// speed-line transition: `from` colour on top with thin spikes of `to` shooting up into it
+function spikes(from, to) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
+  const pts = ['0,0', '100,0', '100,82'];
+  for (let x = 100; x > 0; x -= 0.9) pts.push(`${x.toFixed(2)},82`, `${(x - 0.35).toFixed(2)},${(78 - Math.random() * 62).toFixed(1)}`, `${(x - 0.7).toFixed(2)},82`);
+  pts.push('0,82');
+  const bg = document.createElementNS(ns, 'rect'); bg.setAttribute('width', 100); bg.setAttribute('height', 100); bg.setAttribute('fill', to);
+  const poly = document.createElementNS(ns, 'polygon'); poly.setAttribute('points', pts.join(' ')); poly.setAttribute('fill', from);
+  svg.append(bg, poly);
+  return svg;
+}
+
 function render(ep, p) {
   let node;
   if (p.space) {
     node = el('div', `space ${p.space}`); if (p.h) node.style.setProperty('--h', p.h + 'px');
-    if (p.from) node.style.background = `linear-gradient(${p.from}, ${p.to || '#fff'})`;
+    if (p.space === 'spikes') node.append(spikes(p.from || '#000', p.to || '#fff'));
+    else if (p.from) node.style.background = `linear-gradient(${p.from}, ${p.to || '#fff'})`;
   } else if (p.float) {
     node = el('div', 'floatbox'); if (p.h) node.style.setProperty('--h', p.h + 'px');
   } else if (p.text != null) {
@@ -217,14 +234,21 @@ function render(ep, p) {
     if (p.align === 'l') { node.style.marginLeft = '5%'; node.style.marginRight = 'auto'; }
     if (p.align === 'r') { node.style.marginRight = '5%'; node.style.marginLeft = 'auto'; }
     if (p.overlap) { node.style.marginTop = -p.overlap + 'px'; node.style.zIndex = 1; }
-    node.append(image(ep, p.img, p.note));
+    if (p.crop) node.classList.add('crop');
+    const im = image(ep, p.img, p.note);
+    if (p.crop) { im.style.aspectRatio = p.crop; if (p.focus) im.style.objectPosition = p.focus; } // e.g. crop "1/2" = tall narrow strip
+    node.append(im);
   }
   (p.bubbles || []).forEach(b => node.append(bubble(b)));
   if (p.anim) node.dataset.anim = p.anim;
   if (!p.page) return node;
   // page colour behind this item (full width), so blended edges and narrow panels sit on it
   const wrap = el('div'); wrap.style.background = p.page; wrap.style.overflow = 'hidden';
-  if (node.style.marginTop) { wrap.style.marginTop = node.style.marginTop; wrap.style.position = 'relative'; node.style.marginTop = ''; }
+  if (node.style.marginTop) {
+    wrap.style.marginTop = node.style.marginTop; wrap.style.position = 'relative'; node.style.marginTop = '';
+    // keep the pulled-up zone see-through so the previous panel is not painted over
+    wrap.style.background = `linear-gradient(transparent ${-parseFloat(wrap.style.marginTop)}px, ${p.page} 0)`;
+  }
   wrap.append(node);
   return wrap;
 }
