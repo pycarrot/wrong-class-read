@@ -38,7 +38,7 @@
   .missing { aspect-ratio:3/4; display:grid; place-items:center; background:repeating-linear-gradient(45deg,#eee 0 12px,#e4e4e4 12px 24px); color:#888; font-size:14px; text-align:center; padding:16px; white-space:pre-line; }
 
   /* ---------- gutters / transitions ---------- */
-  .space { height:var(--h,120px); }
+  .space { height:var(--h,120px); position:relative; }
   .space.black { background:#000 } .space.white { background:#fff }
   .space.fade { background:linear-gradient(#fff,#000) }
   .space.unfade { background:linear-gradient(#000,#fff) }
@@ -46,6 +46,10 @@
   .space.rain { background:repeating-linear-gradient(100deg,#2a3340 0 2px,#3a4655 2px 14px); }
   .space.spikes { position:relative; } .space.spikes svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
   .panel.crop img { object-fit:cover; }
+  /* impact burst: radial speed rays around a bright core (from = ray colour, to = background) */
+  .space.burst { background:radial-gradient(circle at 50% 50%, #fff 0 9%, transparent 34%), repeating-conic-gradient(from 0deg at 50% 50%, var(--ray,#111) 0 1.2deg, var(--bgc,#fff) 1.2deg 5.5deg); }
+  /* horizontal speed lines */
+  .space.speed { background:repeating-linear-gradient(0deg, var(--bgc,#fff) 0 7px, var(--ray,#111) 7px 8px, var(--bgc,#fff) 8px 19px, var(--ray,#111) 19px 21px); }
   .aside > span { font-family:Itim; font-size:clamp(11px,3vw,15px); line-height:1.25; color:var(--c,#333); text-shadow:0 0 3px #fff, 0 0 3px #fff; }
 
   /* ---------- text-only panels (big lettering) ---------- */
@@ -94,6 +98,9 @@
   [data-anim=slide-l]:not(.in) { opacity:0; transform:translateX(-12%); }
   [data-anim=slide-r]:not(.in) { opacity:0; transform:translateX(12%); }
   [data-anim=blur]:not(.in) { opacity:0; filter:blur(10px); }
+  [data-anim=slam] { transition:opacity .18s ease-out, transform .28s cubic-bezier(.2,1.6,.4,1); }
+  [data-anim=slam]:not(.in) { opacity:0; transform:scale(1.35) rotate(-2deg); }
+  [data-anim=slam].in { animation:shake .3s .25s 2; }
   [data-anim=shake].in { animation:shake .45s 2; }
   .chat[data-anim] p, .text[data-anim=type] .ch { opacity:0; transition:opacity .25s; }
   .chat.in p, .text.in .ch { opacity:1; }
@@ -117,7 +124,7 @@
 <form id="gate"><b>WRONG CLASS</b><input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" autofocus><button>เข้าอ่าน</button><small id="msg" role="alert"></small></form>
 <script>
 (() => {
-  const SALT = 'QqE8BAxkyIaLjmNI/d0B9A==', ITER = 600000;
+  const SALT = 'xrMgiD9fwAe1J9Iu0dA2pg==', ITER = 600000;
   window.WC_EPISODES = ["ep01", "ep02", "ep03", "ep04", "ep05", "ep06"];
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   let ready, manifest; const keyP = new Promise(r => ready = r);
@@ -167,6 +174,21 @@ async function load() {
   strip.replaceChildren(...data.panels.map(p => render(ep, p)));
   strip.querySelectorAll('[data-anim], .panel, .split').forEach(n => io.observe(n));
   scrollTo(0, 0);
+  document.fonts.ready.then(fitFloats);
+}
+
+// a floating-bubble row grows so long text is never clipped by its fixed height
+function fitFloats() {
+  const top = { tl: .04, tr: .04, tc: .04, ml: .45, mr: .45, mc: .5, bl: .05, br: .05, bc: .05 }; // matches the .tl/.ml/... rules
+  strip.querySelectorAll('.floatbox').forEach(box => {
+    let need = 0;
+    box.querySelectorAll('.b').forEach(b => {
+      const pos = Object.keys(top).find(k => b.classList.contains(k)), bh = b.offsetHeight + 12;
+      if (!pos) return;
+      need = Math.max(need, pos === 'mc' ? bh : bh / (1 - top[pos]));
+    });
+    if (need > box.offsetHeight) box.style.setProperty('--h', Math.ceil(need) + 'px');
+  });
 }
 
 function image(ep, file, note) {
@@ -208,7 +230,8 @@ function render(ep, p) {
   let node;
   if (p.space) {
     node = el('div', `space ${p.space}`); if (p.h) node.style.setProperty('--h', p.h + 'px');
-    if (p.space === 'spikes') node.append(spikes(p.from || '#000', p.to || '#fff'));
+    if (p.space === 'burst' || p.space === 'speed') { node.style.setProperty('--ray', p.from || '#111'); node.style.setProperty('--bgc', p.to || '#fff'); }
+    else if (p.space === 'spikes') node.append(spikes(p.from || '#000', p.to || '#fff'));
     else if (p.from) node.style.background = `linear-gradient(${p.from}, ${p.to || '#fff'})`;
   } else if (p.float) {
     node = el('div', 'floatbox'); if (p.h) node.style.setProperty('--h', p.h + 'px');
