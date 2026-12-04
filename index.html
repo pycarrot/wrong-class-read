@@ -130,7 +130,7 @@
   let ready, manifest; const keyP = new Promise(r => ready = r);
   const derive = async pw => crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(SALT), iterations: ITER, hash: 'SHA-256' },
     await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  const dec = async (key, id) => { const r = await fetch('d/' + id + '.bin'); if (!r.ok) throw new Error(r.status);
+  const dec = async (key, id) => { const r = await fetch('d/' + id + '.bin', id === 'm' ? { cache: 'no-store' } : undefined);  // a stale manifest points at deleted files if (!r.ok) throw new Error(r.status);
     const b = new Uint8Array(await r.arrayBuffer()); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)); };
   const text = buf => new TextDecoder().decode(buf);
   window.WC_SRC = {
