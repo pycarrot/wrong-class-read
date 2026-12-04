@@ -174,7 +174,23 @@ async function load() {
   strip.replaceChildren(...data.panels.map(p => render(ep, p)));
   strip.querySelectorAll('[data-anim], .panel, .split').forEach(n => io.observe(n));
   scrollTo(0, 0);
-  document.fonts.ready.then(fitFloats);
+  document.fonts.ready.then(() => { fitFloats(); fitBubbles(); });
+}
+
+// lettering is scaled from its centre (--sc), so a big one near an edge sticks out of the strip and main clips it:
+// shrink it if it is wider than the strip, then slide it back inside. Uses layout offsets, which panel animations do not disturb.
+function fitBubbles() {
+  const absLeft = n => { let x = 0; for (; n; n = n.offsetParent) x += n.offsetLeft; return x; };
+  const W = strip.clientWidth, pad = 6, x0 = absLeft(strip);
+  strip.querySelectorAll('.b').forEach(b => {
+    const s = b.firstElementChild, w = b.offsetWidth; if (!s || !w) return;
+    let sc = parseFloat(s.style.getPropertyValue('--sc')) || 1;
+    if (w * sc > W - 2 * pad) { sc = (W - 2 * pad) / w; s.style.setProperty('--sc', sc.toFixed(3)); }
+    const centred = ['tc', 'bc', 'mc', 'te-c', 'be-c'].some(k => b.classList.contains(k)); // these are pulled back by translateX(-50%)
+    const cx = absLeft(b) - x0 + (centred ? 0 : w / 2), half = w * sc / 2;
+    const dx = Math.max(0, pad - (cx - half)) - Math.max(0, cx + half - (W - pad));
+    b.style.translate = dx ? Math.round(dx) + 'px 0' : '';
+  });
 }
 
 // a floating-bubble row grows so long text is never clipped by its fixed height
