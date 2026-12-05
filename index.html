@@ -125,7 +125,7 @@
 <script>
 (() => {
   const SALT = 'yUAghb75jwLmc0tY5smj1Q==', ITER = 600000;
-  window.WC_EPISODES = ["ep01", "ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "ep13", "ep14", "ep15", "ep16", "ep17"];
+  window.WC_EPISODES = ["ep01", "ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "ep13", "ep14", "ep15", "ep16", "ep17", "ep18"];
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   let ready, manifest; const keyP = new Promise(r => ready = r);
   const derive = async pw => crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(SALT), iterations: ITER, hash: 'SHA-256' },
@@ -148,7 +148,7 @@
 
 <script>
 // Episodes live in ../episodes/epXX/script.json; images next to it as 01.png, 02.png ...
-const EPISODES = window.WC_EPISODES || ['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06', 'ep07', 'ep08', 'ep09', 'ep10', 'ep11', 'ep12', 'ep13', 'ep14', 'ep15', 'ep16', 'ep17']; // shortcut: hand-maintained list, add each new episode here
+const EPISODES = window.WC_EPISODES || ['ep01', 'ep02', 'ep03', 'ep04', 'ep05', 'ep06', 'ep07', 'ep08', 'ep09', 'ep10', 'ep11', 'ep12', 'ep13', 'ep14', 'ep15', 'ep16', 'ep17', 'ep18']; // shortcut: hand-maintained list, add each new episode here
 // where files come from; the published site (tools/build_site.py) swaps in a decrypting loader
 const SRC = window.WC_SRC || {
   json: async ep => { const r = await fetch(`../episodes/${ep}/script.json`); if (!r.ok) throw new Error(r.status); return r.json(); },
